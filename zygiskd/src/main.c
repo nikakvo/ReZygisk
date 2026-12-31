@@ -1,5 +1,7 @@
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 
 #include "root_impl/common.h"
 #include "companion.h"
@@ -49,6 +51,13 @@ int main(int argc, char *argv[]) {
 
       return 0;
     }
+  }
+
+  /* INFO: SukiSU's ksud decides whether ReZygisk is running by looking for "rezygisk" in
+             the process name. The binary is called zygiskd, so it always showed
+             "Reboot required" for a working ReZygisk. */
+  if (prctl(PR_SET_NAME, "rezygiskd" LP_SELECT("32", "64"), 0, 0, 0) == -1) {
+    LOGW("Failed to set process name: %s", strerror(errno));
   }
 
   if (switch_mount_namespace(1) == false) {
